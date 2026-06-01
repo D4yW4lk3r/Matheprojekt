@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FRACTIO · Mathe-Training Klasse 6</title>
+<style>
+  :root{
+    --bg:#080b11; --bg2:#0d131e;
+    --panel:#121a26; --panel2:#1a2433; --panel3:#0f1722;
+    --line:#243142; --line2:#2f3e54;
+    --ink:#e7edf5; --muted:#8a97ab; --faint:#5d6a7d;
+    --brand:#4f7dff; --brand2:#7b5cff; --accent:#38bdf8;
+    --good:#34d399; --good-bg:rgba(52,211,153,.10); --good-line:rgba(52,211,153,.35);
+    --bad:#f87171; --bad-bg:rgba(248,113,113,.10); --bad-line:rgba(248,113,113,.35);
+    --gold:#f5b53f; --gold-bg:rgba(245,181,63,.12); --gold-line:rgba(245,181,63,.4);
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+    --r:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(79,125,255,.10), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink); min-height:100vh; padding:24px 18px 56px;
+    display:flex; align-items:flex-start; justify-content:center;
+    -webkit-font-smoothing:antialiased; font-size:17px;
+  }
+  .app{width:100%; max-width:680px;}
+  ::selection{background:rgba(79,125,255,.35);}
+
+  /* ---------- Statusleiste ---------- */
+  .topbar{
+    background:linear-gradient(180deg,var(--panel),var(--panel3));
+    border:1px solid var(--line); border-radius:var(--r);
+    padding:22px; margin-bottom:20px; box-shadow:var(--shadow);
+  }
+  .tb-id{display:flex; align-items:center; gap:16px;}
+  .tb-avatar{
+    width:68px; height:68px; flex:none; border-radius:14px;
+    background:linear-gradient(150deg,#1d2837,#141d29); border:1px solid var(--line2);
+    display:flex; align-items:center; justify-content:center; font-size:38px;
+    box-shadow:inset 0 0 18px rgba(0,0,0,.4);
+  }
+  .tb-meta{flex:1; min-width:0;}
+  .tb-name{font-weight:700; font-size:21px; letter-spacing:.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .tb-rank{font-size:15px; color:var(--gold); font-weight:600; margin-top:4px; letter-spacing:.3px;}
+  .tb-rank .lvl{color:var(--muted); font-weight:600;}
+  .switchbtn{
+    background:var(--panel2); border:1px solid var(--line2); color:var(--ink);
+    border-radius:10px; padding:11px 15px; font-size:14px; font-weight:600; cursor:pointer;
+    font-family:inherit; letter-spacing:.3px; white-space:nowrap; transition:.15s;
+  }
+  .switchbtn:hover{border-color:var(--brand); color:#fff;}
+  .xpwrap{margin-top:18px;}
+  .xpbar{height:11px; background:#0a121d; border:1px solid var(--line); border-radius:999px; overflow:hidden;}
+  .xpfill{height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,var(--brand),var(--accent));
+    transition:width .6s cubic-bezier(.2,.8,.2,1);}
+  .xptext{font-size:13px; color:var(--muted); margin-top:8px; display:flex; justify-content:space-between; letter-spacing:.3px;}
+  .tb-stats{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:18px;}
+  .tb-stat{background:var(--panel3); border:1px solid var(--line); border-radius:11px; padding:13px 6px; text-align:center;}
+  .tb-stat b{display:block; font-size:23px; font-weight:700; letter-spacing:.3px;}
+  .tb-stat span{font-size:11px; color:var(--faint); letter-spacing:1px; text-transform:uppercase; margin-top:3px; display:block;}
+
+  /* ---------- Karten ---------- */
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+    padding:28px; margin-bottom:20px; box-shadow:var(--shadow);
+  }
+  h1{font-size:30px; margin:0 0 8px; letter-spacing:-.3px; font-weight:700;}
+  h2{font-size:20px; margin:0 0 14px; font-weight:700; letter-spacing:.2px;}
+  .sub{color:var(--muted); font-size:15.5px; margin:0 0 22px; line-height:1.65;}
+  .brand{font-weight:800; letter-spacing:4px; font-size:14px; color:var(--accent);
+    text-transform:uppercase; margin:0 0 4px;}
+
+  /* ---------- Themenauswahl ---------- */
+  .topics{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .topic{
+    border:1px solid var(--line2); border-radius:14px; padding:26px 14px;
+    text-align:center; cursor:pointer; transition:.15s; background:var(--panel2);
+    user-select:none; position:relative; overflow:hidden;
+  }
+  .topic:hover{border-color:var(--brand); background:#1e2a3b; transform:translateY(-2px);}
+  .topic .emoji{font-size:46px; display:block; margin-bottom:12px; color:var(--accent); font-weight:700; line-height:1;}
+  .topic .name{font-weight:700; font-size:18px;}
+  .topic .desc{font-size:13px; color:var(--muted); margin-top:6px; letter-spacing:.2px;}
+  .topic.big{grid-column:1 / -1; background:linear-gradient(120deg,#16233a,#1b1f3a);
+    border-color:var(--brand);}
+
+  /* ---------- Aufgabe ---------- */
+  .qmeta{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  .pill{background:rgba(79,125,255,.14); color:#9db8ff; padding:7px 15px; border-radius:999px;
+    font-weight:600; font-size:14px; letter-spacing:.4px; border:1px solid rgba(79,125,255,.25);}
+  .difficulty{display:flex; gap:5px; align-items:center;}
+  .dot{width:10px; height:10px; border-radius:50%; background:var(--line2);}
+  .dot.on{background:var(--gold); box-shadow:0 0 8px rgba(245,181,63,.6);}
+
+  .question{
+    font-size:44px; font-weight:600; text-align:center; padding:32px 8px;
+    display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
+    min-height:130px;
+  }
+  .op{color:var(--accent); font-weight:700;}
+  .frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 3px;}
+  .frac .n{padding:0 10px;}
+  .frac .bar{width:100%; height:3px; background:var(--ink); border-radius:2px; margin:5px 0;}
+  .frac .d{padding:0 10px;}
+  .mixed{display:inline-flex; align-items:center; gap:6px;}
+  .mixed .whole{font-size:44px;}
+
+  /* ---------- Eingabe ---------- */
+  .answer{display:flex; align-items:center; justify-content:center; gap:12px; margin:8px 0 18px; flex-wrap:wrap;}
+  .inwrap{display:flex; flex-direction:column; align-items:center;}
+  .inwrap .bar{width:84px; height:3px; background:var(--ink); border-radius:2px; margin:5px 0;}
+  input.box{
+    width:96px; height:74px; font-size:34px; text-align:center; font-weight:700;
+    border:1px solid var(--line2); border-radius:12px; outline:none; font-family:inherit;
+    color:var(--ink); background:var(--panel3);
+  }
+  input.box:focus{border-color:var(--brand); box-shadow:0 0 0 3px rgba(79,125,255,.20);}
+  input.wide{width:200px;}
+  input::placeholder{color:var(--faint);}
+  .hint{font-size:14px; color:var(--muted); text-align:center; margin:-4px 0 18px;}
+
+  .btn{
+    width:100%; border:none; border-radius:12px; padding:18px; font-size:17.5px;
+    font-weight:700; cursor:pointer; font-family:inherit; transition:.15s; letter-spacing:.3px;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff;
+    box-shadow:0 8px 22px rgba(79,125,255,.30);}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:active{transform:scale(.985);}
+  .btn-ghost{background:var(--panel2); color:var(--ink); border:1px solid var(--line2);}
+  .btn-ghost:hover{border-color:var(--brand); color:#fff;}
+  .btn-row{display:flex; gap:10px;}
+  .btn-row .btn{flex:1;}
+
+  /* ---------- Feedback ---------- */
+  .feedback{border-radius:12px; padding:16px; margin-top:14px; animation:pop .2s ease;}
+  @keyframes pop{from{transform:translateY(6px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .feedback.good{background:var(--good-bg); border:1px solid var(--good-line);}
+  .feedback.bad{background:var(--bad-bg); border:1px solid var(--bad-line);}
+  .feedback .head{font-weight:700; font-size:19px; display:flex; align-items:center; gap:9px;}
+  .feedback.good .head{color:var(--good);}
+  .feedback.bad .head{color:var(--bad);}
+  .feedback .steps{font-size:15px; margin-top:10px; line-height:1.7; color:#c2ccdb;}
+  .feedback .steps .sol{font-weight:700; color:var(--ink);}
+  .combo{font-size:15px; font-weight:700; color:var(--gold); margin-top:10px; letter-spacing:.3px;}
+
+  /* ---------- Toast ---------- */
+  #toast{position:fixed; left:50%; bottom:32px; transform:translateX(-50%) translateY(140px);
+    background:#0c1420; border:1px solid var(--line2); color:#fff; padding:17px 24px; border-radius:13px;
+    font-weight:600; font-size:16px; box-shadow:var(--shadow); transition:transform .4s cubic-bezier(.2,.8,.2,1); z-index:50;
+    display:flex; align-items:center; gap:13px; max-width:90vw; letter-spacing:.3px;}
+  #toast.show{transform:translateX(-50%) translateY(0);}
+  #toast .em{font-size:28px;}
+
+  /* ---------- Statistik / Werte ---------- */
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px;}
+  .scard{background:var(--panel3); border:1px solid var(--line); border-radius:12px; padding:19px; text-align:center;}
+  .scard .v{font-size:30px; font-weight:700; color:var(--ink);}
+  .scard .l{font-size:12px; color:var(--faint); margin-top:5px; letter-spacing:.5px; text-transform:uppercase;}
+  .badges{display:flex; flex-wrap:wrap; gap:9px;}
+  .badge{display:flex; align-items:center; gap:6px; background:var(--gold-bg);
+    border:1px solid var(--gold-line); border-radius:999px; padding:8px 15px; font-size:14px; font-weight:600; color:#f3c977;}
+  .badge.locked{background:var(--panel3); border-color:var(--line); color:var(--faint); filter:grayscale(1) opacity(.7);}
+  .small{font-size:14px; color:var(--muted); line-height:1.75;}
+  .small b{color:#c2ccdb;}
+  a.link{color:var(--accent); cursor:pointer; font-weight:600; text-decoration:none; font-size:15px;}
+  a.link:hover{text-decoration:underline;}
+  .center{text-align:center;}
+  .session-summary{background:linear-gradient(120deg,#16233a,#1b1f3a); border:1px solid var(--line2);
+    border-radius:12px; padding:18px; margin-bottom:16px; text-align:center;}
+
+  /* ---------- Profile / Avatare / Ränge / Bestenliste ---------- */
+  .rankchip{display:inline-flex; align-items:center; gap:7px; background:var(--gold-bg);
+    border:1px solid var(--gold-line); color:#f3c977; font-weight:600; font-size:14px;
+    padding:6px 13px; border-radius:999px; letter-spacing:.3px;}
+  .pgrid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  .pcard{position:relative; border:1px solid var(--line2); border-radius:14px; padding:20px 10px;
+    text-align:center; cursor:pointer; background:var(--panel2); transition:.15s; user-select:none;}
+  .pcard:hover{border-color:var(--brand); transform:translateY(-2px); background:#1e2a3b;}
+  .pcard.add{display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border-style:dashed; color:var(--accent); min-height:150px;}
+  .pcard .pav{font-size:54px; line-height:1;}
+  .pcard .pn{font-weight:700; margin-top:10px; font-size:17px; word-break:break-word;}
+  .pcard .pl{font-size:12.5px; color:var(--gold); margin-top:4px; font-weight:600; letter-spacing:.2px;}
+  .pcard .plvl{font-size:11.5px; color:var(--faint); margin-top:2px; letter-spacing:.5px;}
+  .pcard .del{position:absolute; top:5px; right:8px; border:none; background:transparent;
+    color:var(--faint); font-size:22px; cursor:pointer; line-height:1; padding:2px 7px;}
+  .pcard .del:hover{color:var(--bad);}
+  .avatar-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(60px,1fr)); gap:11px; margin:18px 0;}
+  .av-opt{font-size:33px; border:1px solid var(--line2); border-radius:12px; padding:12px 0;
+    text-align:center; cursor:pointer; background:var(--panel3); transition:.12s;}
+  .av-opt:hover{border-color:var(--brand);}
+  .av-opt.sel{border-color:var(--brand); background:#1e2a3b; box-shadow:0 0 0 2px rgba(79,125,255,.3);}
+  .np-preview{background:var(--panel3); border:1px solid var(--line); border-radius:11px;
+    padding:15px 17px; font-size:14.5px; color:var(--muted); margin-bottom:18px; line-height:1.65;}
+  .np-preview b{color:var(--gold);}
+  input.name{width:100%; height:62px; font-size:21px; font-weight:600; text-align:center;
+    border:1px solid var(--line2); border-radius:12px; outline:none; font-family:inherit;
+    color:var(--ink); background:var(--panel3); letter-spacing:.5px;}
+  input.name:focus{border-color:var(--brand); box-shadow:0 0 0 3px rgba(79,125,255,.20);}
+  .lb-row{display:flex; align-items:center; gap:14px; padding:15px; border-radius:12px;
+    border:1px solid var(--line); margin-bottom:10px; background:var(--panel3);}
+  .lb-row.me{border-color:var(--brand); background:#16223a;}
+  .lb-rank{font-size:20px; font-weight:800; width:38px; text-align:center; color:var(--muted);}
+  .lb-av{font-size:36px; width:42px; text-align:center;}
+  .lb-info{flex:1; min-width:0;}
+  .lb-info .nm{font-weight:700; font-size:17px;}
+  .lb-info .meta{font-size:13px; color:var(--muted); margin-top:3px;}
+  .lb-info .meta .rk{color:var(--gold);}
+  .lb-xp{font-weight:700; color:var(--accent); text-align:right; font-size:16px; white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- STATUSLEISTE -->
+  <div class="topbar" id="topbar">
+    <div class="tb-id">
+      <div class="tb-avatar" id="t-avatar">🐺</div>
+      <div class="tb-meta">
+        <div class="tb-name" id="t-name">—</div>
+        <div class="tb-rank"><span id="t-rank">—</span> <span class="lvl">· Level <span id="t-level">1</span></span></div>
+      </div>
+      <button class="switchbtn" onclick="renderProfiles()">Profil wechseln</button>
+    </div>
+    <div class="xpwrap">
+      <div class="xpbar"><div class="xpfill" id="t-xpfill"></div></div>
+      <div class="xptext"><span id="t-xptext">0 / 100 XP</span><span id="t-next"></span></div>
+    </div>
+    <div class="tb-stats">
+      <div class="tb-stat"><b id="t-streak">0</b><span>Serie</span></div>
+      <div class="tb-stat"><b id="t-acc">–</b><span>Treffer</span></div>
+      <div class="tb-stat"><b id="t-days">0</b><span>Tage</span></div>
+    </div>
+  </div>
+
+  <!-- BILDSCHIRME -->
+  <div id="screen"></div>
+
+</div>
+
+<div id="toast"><span class="em">★</span><span id="toast-text"></span></div>
+
+<script>
+/* =========================================================================
+   FRACTIO  ·  Mathe-Training Klasse 6 (Gymnasium)
+   Brüche (+ − · :), Kürzen, Dezimalzahlen, Umwandeln, gemischte Zahlen
+   ------------------------------------------------------------------------
+   Lern- & motivationspsychologische Grundlagen:
+   • Adaptive Schwierigkeit -> "Zone der nächsten Entwicklung" (Wygotski),
+     "desirable difficulties" (Bjork).
+   • Sofortiges, erklärendes Feedback (Hattie).
+   • Retrieval Practice & verteiltes Üben (Spacing/Testing-Effekt).
+   • Growth Mindset (Dweck): "Noch nicht" statt "Falsch".
+   • Kompetenz-/Statussystem: avatar-individuelle Ränge + XP + Serie.
+   • Transparenz & Zielsetzung (Tagesziel, Tagesserie).
+   Fortschritt wird lokal im Browser gespeichert (localStorage).
+   ========================================================================= */
+
+/* -------------------- Mathe-Hilfsfunktionen -------------------- */
+const rnd = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function reduce(n,d){const g=gcd(n,d); let rn=n/g, rd=d/g; if(rd<0){rn=-rn;rd=-rd;} return {n:rn,d:rd};}
+function isReduced(n,d){return gcd(n,d)===1;}
+function fracEqual(a,b){return a.n*b.d === b.n*a.d;}
+function fracToDecStr(n,d){
+  let v=n/d; let s=v.toFixed(6).replace(/0+$/,'').replace(/\.$/,'');
+  return s.replace('.',',');
+}
+function decStrToFrac(str){
+  str=str.trim().replace(',', '.');
+  if(str==='' || isNaN(Number(str))) return null;
+  let neg = str.startsWith('-'); if(neg) str=str.slice(1);
+  let [whole,frac=''] = str.split('.');
+  let denom = Math.pow(10, frac.length);
+  let num = parseInt((whole||'0'),10)*denom + (frac===''?0:parseInt(frac,10));
+  if(neg) num=-num;
+  return reduce(num, denom);
+}
+function fracHTML(n,d){
+  return `<span class="frac"><span class="n">${n}</span><span class="bar"></span><span class="d">${d}</span></span>`;
+}
+function mixedHTML(w,n,d){
+  if(n===0) return `<span class="mixed"><span class="whole">${w}</span></span>`;
+  if(w===0) return fracHTML(n,d);
+  return `<span class="mixed"><span class="whole">${w}</span>${fracHTML(n,d)}</span>`;
+}
+
+/* =========================================================================
+   AVATARE & RÄNGE
+   Jeder Avatar hat eine eigene Rang-Leiter mit 7 Stufen. Welche Stufe gilt,
+   hängt vom Level ab (RANK_LEVELS). Beim Aufsteigen in eine neue Stufe gibt
+   es eine eigene Beförderung -> Status/Kompetenz-Motivation.
+   ========================================================================= */
+const RANK_LEVELS = [1, 3, 6, 10, 15, 22, 30];   // Level-Grenzen der 7 Ränge
+
+const AVATARS = [
+  {e:'🐺', ranks:['Welpe','Fährtenleser','Jäger','Rudelwächter','Leitwolf','Alphawolf','Schattenfürst']},
+  {e:'🦅', ranks:['Nestling','Späher','Sturzflieger','Horstwächter','Königsadler','Sturmschwinge','Himmelsherrscher']},
+  {e:'🦁', ranks:['Junglöwe','Pirscher','Jäger','Rudelhüter','Mähnenträger','König der Savanne','Löwenlegende']},
+  {e:'🐯', ranks:['Jungtier','Schleicher','Pirscher','Streifenjäger','Dschungelfürst','Schattentiger','Tigerlegende']},
+  {e:'🐉', ranks:['Schlüpfling','Flügelschlag','Feuerspucker','Hortwächter','Sturmdrache','Urdrache','Drachenkaiser']},
+  {e:'🦈', ranks:['Brütling','Flossenflitzer','Riffjäger','Tiefenjäger','Weißer Hai','Herr der Meere','Abgrundbestie']},
+  {e:'🦂', ranks:['Larve','Krabbler','Stachelträger','Wüstenlauerer','Giftmeister','Sandfürst','Schattenstachel']},
+  {e:'🐍', ranks:['Schlüpfling','Schleicher','Würger','Giftzahn','Königskobra','Schattenschlange','Urschlange']},
+  {e:'🦉', ranks:['Küken','Nachtspäher','Lautloser Jäger','Hüter der Nacht','Weise Eule','Mondwächter','Orakel']},
+  {e:'🦇', ranks:['Jungtier','Dämmerflieger','Echojäger','Nachtschwärmer','Schattenflügel','Höhlenfürst','Nachtschattenherr']},
+  {e:'🐆', ranks:['Jungtier','Schleicher','Baumpirscher','Fleckjäger','Schattenpranke','Nachtleopard','Phantom']},
+  {e:'🐊', ranks:['Schlüpfling','Lauerer','Uferjäger','Flussräuber','Panzerkiefer','Urzeitjäger','Flussfürst']},
+  {e:'🦏', ranks:['Kalb','Stampfer','Hornträger','Steppenwächter','Panzerkoloss','Unaufhaltsamer','Koloss der Wildnis']},
+  {e:'🐂', ranks:['Kalb','Stürmer','Hornträger','Arenakämpfer','Wuchtbringer','Kraftkoloss','Unbezwingbarer']},
+  {e:'🦬', ranks:['Kalb','Wanderer','Herdenläufer','Steppenwächter','Donnerhuf','Präriefürst','Urbison']},
+  {e:'🐗', ranks:['Frischling','Wühler','Stoßzahn','Waldläufer','Keilerfürst','Eisenborste','Waldungetüm']},
+  {e:'🦌', ranks:['Kitz','Läufer','Geweihträger','Waldwächter','Platzhirsch','Königshirsch','Geist des Waldes']},
+  {e:'🦣', ranks:['Jungtier','Wanderer','Stoßzahnträger','Eiswanderer','Frostkoloss','Urmammut','Titan der Eiszeit']},
+  {e:'🦖', ranks:['Schlüpfling','Jungräuber','Pirscher','Rudeljäger','Tyrann','Urzeitkönig','Apex-Räuber']},
+  {e:'🐎', ranks:['Fohlen','Galopper','Wildpferd','Leithengst','Sturmhuf','Steppenkönig','Windjäger']},
+  {e:'🐙', ranks:['Brutling','Tentakler','Tiefseejäger','Riffschrecken','Krakenfürst','Abgrundwächter','Kraken-Titan']},
+  {e:'⚔️', ranks:['Knappe','Fechter','Klingenträger','Schwertmeister','Klingenlord','Schwertherr','Klingenlegende']},
+  {e:'🛡️', ranks:['Rekrut','Wächter','Gardist','Schildwall','Bollwerk','Schildmeister','Unbezwingbare Mauer']},
+  {e:'🏹', ranks:['Schütze','Jäger','Scharfschütze','Bogenmeister','Pfeilsturm','Meisterschütze','Adlerauge']},
+  {e:'🔱', ranks:['Taucher','Wellenreiter','Tiefseekrieger','Sturmrufer','Meeresfürst','Gezeitenherr','Erbe Poseidons']},
+  {e:'⚡', ranks:['Funke','Stromstoß','Gewitterbote','Blitzschlag','Sturmrufer','Donnerherr','Gewittergott']},
+  {e:'🔥', ranks:['Funke','Glut','Feuerträger','Flammenmeister','Inferno','Feuerfürst','Phönixflamme']},
+  {e:'❄️', ranks:['Schneeflocke','Eiskristall','Frostträger','Eismeister','Blizzard','Frostfürst','Ewiges Eis']},
+  {e:'🌑', ranks:['Schemen','Schleicher','Schattengänger','Nachtklinge','Schattenmeister','Dunkelfürst','Die Leere']},
+  {e:'☄️', ranks:['Funke','Sternschnuppe','Meteor','Komet','Sternenbrecher','Kosmoswanderer','Supernova']},
+  {e:'🪐', ranks:['Mondstein','Trabant','Wandelstern','Planetenwächter','Ringfürst','Gasriese','Sternensystem']},
+  {e:'🚀', ranks:['Kadett','Pilot','Raumfahrer','Kommandant','Sternenpilot','Flottenadmiral','Galaxiebezwinger']},
+  {e:'🛰️', ranks:['Sonde','Späher','Orbiter','Sternenwächter','Tiefraumspäher','Kosmosauge','Allsehender']},
+  {e:'🤖', ranks:['Prototyp','Einheit','Wächterbot','Kampfdroide','Kriegsmaschine','KI-Kern','Singularität']},
+  {e:'👾', ranks:['Zellling','Sondierer','Invasor','Schwarmkrieger','Mutterhirn','Sternenbrut','Galaxieschreck']},
+  {e:'🥷', ranks:['Schüler','Schattenläufer','Kunaikrieger','Klingenschatten','Meisterninja','Schattenmeister','Phantom']},
+  {e:'🧙', ranks:['Lehrling','Zauberkundiger','Runenweber','Erzmagier','Hexenmeister','Magus','Großmagier']},
+  {e:'🧛', ranks:['Erweckter','Blutläufer','Nachtjäger','Fürst der Nacht','Blutgraf','Uralter','Fürst der Finsternis']},
+  {e:'💀', ranks:['Knochenmann','Schemen','Gruftwächter','Knochenfürst','Totenrufer','Lichkönig','Herr der Schatten']},
+  {e:'👑', ranks:['Knappe','Edelmann','Ritter','Baron','Fürst','König','Imperator']},
+  {e:'♟️', ranks:['Bauer','Springer','Läufer','Turm','Dame','König','Großmeister']},
+  {e:'🐻', ranks:['Bärenjunges','Streuner','Waldläufer','Tatzenkämpfer','Grizzly','Bärenkönig','Urbär']},
+  {e:'🪓', ranks:['Knappe','Axtkämpfer','Berserker','Schildbrecher','Schlachtmeister','Kriegsfürst','Axt-Legende']},
+  {e:'🦾', ranks:['Modul','Prototyp','Cyber-Soldat','Augmentierter','Kybernetiker','Stahlkoloss','Maschinengott']},
+  {e:'🌌', ranks:['Sternenstaub','Nebel','Sternhaufen','Spiralarm','Galaxiekern','Quasar','Urknall']},
+  {e:'☀️', ranks:['Funke','Sonnenstrahl','Glutball','Sonnenfeuer','Sternenglut','Sonnenkönig','Stern der Sterne']},
+  {e:'🐅', ranks:['Jungtier','Pirscher','Säbelzahn','Rudeljäger','Eiszeitjäger','Säbelfürst','Urkatze']},
+  {e:'⚜️', ranks:['Page','Vasall','Ritter','Ordensbruder','Ordensritter','Großmeister','Ordenslegende']},
+];
+const AV_BY_E = {}; AVATARS.forEach(a=>AV_BY_E[a.e]=a);
+function avatarData(e){ return AV_BY_E[e] || AVATARS[0]; }
+function rankIndex(level){ let i=0; for(let k=0;k<RANK_LEVELS.length;k++){ if(level>=RANK_LEVELS[k]) i=k; } return i; }
+function rankName(p){ let a=avatarData(p.avatar); return a.ranks[Math.min(rankIndex(p.level), a.ranks.length-1)]; }
+
+/* =========================================================================
+   AUFGABEN-GENERATOREN  (d = Schwierigkeit 1..6)
+   ========================================================================= */
+function genAddSub(d){
+  let d1,d2,n1,n2;
+  if(d<=1){ d1=d2=rnd(2,6); n1=rnd(1,d1-1); n2=rnd(1,d2-1); }
+  else if(d===2){ d1=rnd(2,5); d2=d1*rnd(2,3); n1=rnd(1,d1-1); n2=rnd(1,d2-1); }
+  else if(d===3){ d1=rnd(2,6); do{d2=rnd(2,7);}while(d2===d1); n1=rnd(1,d1-1); n2=rnd(1,d2-1); }
+  else { d1=rnd(3,9); do{d2=rnd(3,10);}while(d2===d1); n1=rnd(1,d1); n2=rnd(1,d2); }
+  let op = pick(['+','-']);
+  if(op==='-' && n1*d2 < n2*d1){ [d1,d2]=[d2,d1]; [n1,n2]=[n2,n1]; }
+  let rn = op==='+' ? n1*d2 + n2*d1 : n1*d2 - n2*d1;
+  let rd = d1*d2;
+  let res = reduce(rn,rd);
+  let kgv = d1*d2/gcd(d1,d2);
+  let steps = `Hauptnenner finden (kgV von ${d1} und ${d2} = ${kgv}), beide Brüche erweitern, `+
+              `Zähler ${op==='+'?'addieren':'subtrahieren'}, dann kürzen.`;
+  return { qHTML:`${fracHTML(n1,d1)} <span class="op">${op}</span> ${fracHTML(n2,d2)}`,
+    mode:'fraction', answer:res, steps, cat:'add_sub', label:'Addition / Subtraktion' };
+}
+function genMul(d){
+  let max = d<=2?5 : d<=4?9 : 12;
+  let n1=rnd(1,max), d1=rnd(2,max), n2=rnd(1,max), d2=rnd(2,max);
+  let res = reduce(n1*n2, d1*d2);
+  return { qHTML:`${fracHTML(n1,d1)} <span class="op">·</span> ${fracHTML(n2,d2)}`,
+    mode:'fraction', answer:res,
+    steps:`Zähler mal Zähler (${n1}·${n2}) und Nenner mal Nenner (${d1}·${d2}), dann kürzen.`,
+    cat:'mul', label:'Multiplikation' };
+}
+function genDiv(d){
+  let max = d<=2?5 : d<=4?8 : 11;
+  let n1=rnd(1,max), d1=rnd(2,max), n2=rnd(1,max), d2=rnd(2,max);
+  let res = reduce(n1*d2, d1*n2);
+  return { qHTML:`${fracHTML(n1,d1)} <span class="op">:</span> ${fracHTML(n2,d2)}`,
+    mode:'fraction', answer:res,
+    steps:`Durch einen Bruch teilen = mit dem Kehrwert malnehmen: ${fracHTML(n1,d1)} · ${fracHTML(d2,n2)}, dann kürzen.`,
+    cat:'div', label:'Division' };
+}
+function genKuerzen(d){
+  let base = reduce(rnd(1,6), rnd(2,8));
+  let f = d<=2?rnd(2,3) : d<=4?rnd(2,5) : rnd(3,9);
+  let n=base.n*f, dd=base.d*f;
+  return { qHTML:`Kürze vollständig: ${fracHTML(n,dd)}`,
+    mode:'fraction', answer:base,
+    steps:`Größter gemeinsamer Teiler von ${n} und ${dd} ist ${gcd(n,dd)}. Zähler und Nenner dadurch teilen.`,
+    cat:'kuerzen', label:'Kürzen', requireReduced:true };
+}
+function genDecimal(d){
+  let type = d<=2 ? pick(['add','sub']) : d<=4 ? pick(['add','sub','mul10']) : pick(['add','sub','mul10','mul']);
+  if(type==='mul10'){
+    let f = decStrToFrac((rnd(10,999)/100).toFixed(2));
+    let mult = pick([10,100]);
+    let res = reduce(f.n*mult, f.d);
+    return { qHTML:`${fracToDecStr(f.n,f.d)} <span class="op">·</span> ${mult}`,
+      mode:'decimal', answer:res,
+      steps:`Mal ${mult}: Komma um ${mult===10?'eine':'zwei'} Stelle(n) nach rechts verschieben.`,
+      cat:'decimal', label:'Dezimalzahlen' };
+  }
+  if(type==='mul'){
+    let a=rnd(11,49)/10, b=rnd(2,9)/10;
+    let fa=decStrToFrac(a.toFixed(1)), fb=decStrToFrac(b.toFixed(1));
+    let res=reduce(fa.n*fb.n, fa.d*fb.d);
+    return { qHTML:`${fracToDecStr(fa.n,fa.d)} <span class="op">·</span> ${fracToDecStr(fb.n,fb.d)}`,
+      mode:'decimal', answer:res,
+      steps:`Ohne Komma rechnen (${(a*10)}·${(b*10)}), dann so viele Nachkommastellen setzen wie beide Faktoren zusammen haben.`,
+      cat:'decimal', label:'Dezimalzahlen' };
+  }
+  let places = d<=2?1:2, sc=Math.pow(10,places);
+  let a=rnd(5,d<=2?95:990), b=rnd(5,d<=2?95:990);
+  let av=a/sc, bv=b/sc;
+  let op=type==='add'?'+':'-';
+  if(op==='-' && av<bv){[av,bv]=[bv,av];}
+  let fa=decStrToFrac(av.toFixed(places)), fb=decStrToFrac(bv.toFixed(places));
+  let res = op==='+'? reduce(fa.n*fb.d+fb.n*fa.d, fa.d*fb.d) : reduce(fa.n*fb.d-fb.n*fa.d, fa.d*fb.d);
+  return { qHTML:`${fracToDecStr(fa.n,fa.d)} <span class="op">${op}</span> ${fracToDecStr(fb.n,fb.d)}`,
+    mode:'decimal', answer:res,
+    steps:`Komma unter Komma schreiben und stellengerecht ${op==='+'?'addieren':'subtrahieren'}.`,
+    cat:'decimal', label:'Dezimalzahlen' };
+}
+function genConvert(d){
+  const easy = [[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[7,10],[1,8],[3,8],[5,8]];
+  const hard = [[1,20],[3,20],[7,20],[9,25],[3,50],[7,40],[5,16]];
+  let pair = pick(d<=3?easy:easy.concat(hard));
+  let [n,dd]=pair;
+  if(Math.random()<0.5){
+    return { qHTML:`Schreibe als Dezimalzahl: ${fracHTML(n,dd)}`,
+      mode:'decimal', answer:reduce(n,dd),
+      steps:`${n} : ${dd} = ${fracToDecStr(n,dd)}  (Zähler durch Nenner teilen).`,
+      cat:'convert', label:'Umwandeln' };
+  } else {
+    let res=reduce(n,dd);
+    return { qHTML:`Schreibe als gekürzten Bruch: <b style="font-size:30px">${fracToDecStr(n,dd)}</b>`,
+      mode:'fraction', answer:res, requireReduced:true,
+      steps:`${fracToDecStr(n,dd)} = ${fracHTML(n,dd)} und vollständig kürzen ⟶ ${fracHTML(res.n,res.d)}.`,
+      cat:'convert', label:'Umwandeln' };
+  }
+}
+function genMixed(d){
+  if(Math.random()<0.5){
+    let dd=rnd(2,d<=2?5:9), w=rnd(1,d<=3?3:6), r=rnd(1,dd-1);
+    let n=w*dd+r;
+    return { qHTML:`Schreibe als gemischte Zahl: ${fracHTML(n,dd)}`,
+      mode:'mixed', answer:reduce(n,dd),
+      steps:`${n} : ${dd} = ${w} Rest ${r}  ⟶  ${mixedHTML(w,r,dd)}.`,
+      cat:'mixed', label:'Gemischte Zahlen' };
+  } else {
+    let dd1=rnd(2,5), dd2= d<=2?dd1:rnd(2,6);
+    let w1=rnd(1,d<=3?3:5), w2=rnd(1,d<=3?3:5);
+    let n1=rnd(1,dd1-1), n2=rnd(1,dd2-1);
+    let rn=(w1*dd1+n1)*dd2 + (w2*dd2+n2)*dd1;
+    let rd=dd1*dd2;
+    return { qHTML:`${mixedHTML(w1,n1,dd1)} <span class="op">+</span> ${mixedHTML(w2,n2,dd2)}`,
+      mode:'mixed', answer:reduce(rn,rd),
+      steps:`Ganze Zahlen addieren (${w1}+${w2}), Brüche auf den Hauptnenner bringen und addieren, dann zusammenfassen & kürzen.`,
+      cat:'mixed', label:'Gemischte Zahlen' };
+  }
+}
+
+const THEMES = {
+  brueche:   {name:'Brüche', glyph:'½', desc:'+ − · : und Kürzen', gens:[genAddSub,genMul,genDiv,genKuerzen]},
+  dezimal:   {name:'Dezimalzahlen', glyph:'0,5', desc:'Komma-Rechnen', gens:[genDecimal]},
+  umwandeln: {name:'Umwandeln', glyph:'⇄', desc:'Bruch ↔ Dezimal', gens:[genConvert]},
+  gemischt:  {name:'Gemischte Zahlen', glyph:'1½', desc:'z. B. 2 ¾', gens:[genMixed]},
+  alles:     {name:'Alles gemischt', glyph:'∑', desc:'Bunter Mix – wie in der Klassenarbeit',
+              gens:[genAddSub,genMul,genDiv,genKuerzen,genDecimal,genConvert,genMixed]},
+};
+
+/* =========================================================================
+   PROFILE / SPEICHERN
+   ========================================================================= */
+const DB_KEY='fractio_db_v1';
+let DB = loadDB();
+let S  = null;
+
+function blankStats(){
+  return { xp:0, level:1, totalCorrect:0, totalWrong:0, bestStreak:0,
+           dayStreak:0, lastDay:null, badges:[], fastest:null, sessions:0 };
+}
+function uid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function loadDB(){
+  try{ let db=JSON.parse(localStorage.getItem(DB_KEY)); if(db&&db.profiles) return db; }catch(e){}
+  let db={ activeId:null, profiles:[] };
+  // Migration aus älteren Versionen
+  for(let key of ['bruchheld_db_v1']){
+    try{ let old=JSON.parse(localStorage.getItem(key)); if(old&&old.profiles){ return old; } }catch(e){}
+  }
+  try{
+    let old=JSON.parse(localStorage.getItem('bruchheld_v1'));
+    if(old){ db.profiles.push(Object.assign(blankStats(), old, {id:uid(), name:'Spieler 1', avatar:AVATARS[0].e})); }
+  }catch(e){}
+  return db;
+}
+function saveDB(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }catch(e){} }
+function save(){ saveDB(); }
+
+function createProfile(name, avatar){
+  name=name.replace(/[<>"'&]/g,'').slice(0,16) || 'Spieler';
+  let p=Object.assign(blankStats(), {id:uid(), name, avatar});
+  DB.profiles.push(p); DB.activeId=p.id; S=p; saveDB();
+}
+function selectProfile(id){ DB.activeId=id; S=DB.profiles.find(p=>p.id===id); saveDB(); checkDay(); renderHome(); }
+function deleteProfile(id, name){
+  if(!confirm('Profil "'+name+'" wirklich löschen? Aller Fortschritt geht verloren.')) return;
+  DB.profiles=DB.profiles.filter(p=>p.id!==id);
+  if(DB.activeId===id){ DB.activeId=null; S=null; }
+  saveDB(); renderProfiles();
+}
+function totalXP(p){ let t=p.xp; for(let l=1;l<p.level;l++) t+=xpForLevel(l); return t; }
+function xpForLevel(l){ return 80 + (l-1)*40; }
+
+function checkDay(){
+  let today = new Date().toISOString().slice(0,10);
+  if(S.lastDay===today) return;
+  let yest = new Date(Date.now()-864e5).toISOString().slice(0,10);
+  S.dayStreak = (S.lastDay===yest) ? S.dayStreak+1 : 1;
+  S.lastDay = today; save();
+}
+
+/* =========================================================================
+   SPIEL-ZUSTAND
+   ========================================================================= */
+let game = null;
+function startSession(themeKey){
+  checkDay();
+  S.sessions++; save();
+  game = { theme:themeKey, diff:2, streak:0, combo:1, correct:0, wrong:0,
+           answered:0, sessionXP:0, reviewQueue:[], goal:10, startTime:Date.now(), current:null };
+  nextQuestion();
+}
+function nextQuestion(){
+  const theme = THEMES[game.theme];
+  let gen;
+  if(game.reviewQueue.length && Math.random()<0.35){ gen = game.reviewQueue.shift(); }
+  else { gen = pick(theme.gens); }
+  let q = gen(Math.round(game.diff));
+  q._gen = gen; game.current = q; game.startQ = Date.now();
+  renderQuestion();
+}
+function submitAnswer(){
+  const q = game.current;
+  let user = readUserAnswer(q.mode);
+  if(user===null){ shakeInputs(); return; }
+  let correct = fracEqual(user, q.answer);
+  let reducedOK = !q.requireReduced || isReduced(user.n,user.d) || (user.n===q.answer.n && user.d===q.answer.d);
+  let fullyRight = correct && reducedOK;
+  let timeSec = (Date.now()-game.startQ)/1000;
+  game.answered++;
+  if(fullyRight){
+    game.correct++; S.totalCorrect++;
+    game.streak++; if(game.streak>S.bestStreak){S.bestStreak=game.streak;}
+    game.combo = 1 + Math.floor(game.streak/3)*0.5;
+    game.diff = Math.min(6, game.diff + (timeSec<8?0.7:0.4));
+    let base = 8 + Math.round(game.diff)*3;
+    let speedBonus = timeSec<6?5:0;
+    let gain = Math.round((base+speedBonus)*game.combo);
+    addXP(gain); game.sessionXP += gain;
+    if(S.fastest===null || timeSec<S.fastest) S.fastest=timeSec;
+    showFeedback(true, q, gain, timeSec);
+  } else {
+    game.wrong++; S.totalWrong++;
+    game.streak=0; game.combo=1;
+    game.diff = Math.max(1, game.diff - 0.8);
+    game.reviewQueue.push(q._gen);
+    showFeedback(false, q, 0, timeSec, correct && !reducedOK);
+  }
+  checkBadges(); save(); updateTopbar();
+}
+function addXP(amount){
+  let oldLevel=S.level, oldRank=rankIndex(S.level);
+  S.xp += amount;
+  while(S.xp >= xpForLevel(S.level)){ S.xp -= xpForLevel(S.level); S.level++; }
+  if(S.level>oldLevel){
+    let nr=rankIndex(S.level);
+    if(nr>oldRank){ toast(S.avatar,'Beförderung: '+rankName(S)+'  ·  Level '+S.level); }
+    else { toast('▲','Level '+S.level+' erreicht'); }
+  }
+}
+
+/* -------------------- Eingabe lesen (Komma erlaubt) -------------------- */
+function readUserAnswer(mode){
+  if(mode==='fraction'){
+    let n=document.getElementById('in-n').value.trim();
+    let d=document.getElementById('in-d').value.trim();
+    if(n==='' || d==='' || isNaN(+n) || isNaN(+d) || +d===0) return null;
+    return {n:parseInt(n,10), d:parseInt(d,10)};
+  }
+  if(mode==='mixed'){
+    let w=document.getElementById('in-w').value.trim();
+    let n=document.getElementById('in-n').value.trim();
+    let d=document.getElementById('in-d').value.trim();
+    let wi = w===''?0:parseInt(w,10);
+    if(n==='' && d===''){ if(w===''||isNaN(wi)) return null; return {n:wi, d:1}; }
+    if(n==='' || d==='' || isNaN(+n) || isNaN(+d) || +d===0 || isNaN(wi)) return null;
+    return {n:wi*parseInt(d,10)+parseInt(n,10), d:parseInt(d,10)};
+  }
+  if(mode==='decimal'){ return decStrToFrac(document.getElementById('in-dec').value); }
+  return null;
+}
+function shakeInputs(){
+  document.querySelectorAll('input.box').forEach(el=>{
+    el.style.borderColor='var(--bad)';
+    el.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},
+      {transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});
+    setTimeout(()=>el.style.borderColor='',600);
+  });
+}
+
+/* =========================================================================
+   RENDERING
+   ========================================================================= */
+const screen = ()=>document.getElementById('screen');
+
+function updateTopbar(){
+  const tb=document.getElementById('topbar');
+  if(!S){ tb.style.display='none'; return; }
+  tb.style.display='block';
+  document.getElementById('t-avatar').textContent=S.avatar;
+  document.getElementById('t-name').textContent=S.name;
+  document.getElementById('t-rank').textContent=rankName(S);
+  document.getElementById('t-level').textContent=S.level;
+  document.getElementById('t-streak').textContent=game?game.streak:0;
+  let tot=S.totalCorrect+S.totalWrong;
+  document.getElementById('t-acc').textContent= tot? Math.round(S.totalCorrect/tot*100)+'%':'–';
+  document.getElementById('t-days').textContent=S.dayStreak;
+  let need=xpForLevel(S.level);
+  document.getElementById('t-xpfill').style.width=Math.min(100,S.xp/need*100)+'%';
+  document.getElementById('t-xptext').textContent=S.xp+' / '+need+' XP';
+  // Hinweis auf nächsten Rang
+  let ri=rankIndex(S.level), nextLvl=RANK_LEVELS[ri+1];
+  document.getElementById('t-next').textContent = nextLvl ? ('Nächster Rang: Lvl '+nextLvl) : 'Höchster Rang';
+}
+
+/* Profilauswahl */
+let newAvatar = AVATARS[0].e;
+function renderProfiles(){
+  game=null; S=null; updateTopbar();
+  let cards = DB.profiles.map(p=>`
+    <div class="pcard" onclick="selectProfile('${p.id}')">
+      <button class="del" title="löschen" onclick="event.stopPropagation();deleteProfile('${p.id}','${p.name.replace(/'/g,"")}')">×</button>
+      <div class="pav">${p.avatar}</div>
+      <div class="pn">${p.name}</div>
+      <div class="pl">${rankName(p)}</div>
+      <div class="plvl">Level ${p.level}</div>
+    </div>`).join('');
+  screen().innerHTML=`
+    <div class="card">
+      <div class="brand">FRACTIO</div>
+      <h1>Profil wählen</h1>
+      <p class="sub">Wähle dein Profil oder lege ein neues an. Jedes Profil sammelt eigene XP, Ränge
+      und Abzeichen. In der Bestenliste vergleicht ihr euch.</p>
+      <div class="pgrid">
+        ${cards}
+        <div class="pcard add" onclick="renderNewProfile()">
+          <div class="pav">＋</div><div class="pn">Neues Profil</div>
+        </div>
+      </div>
+      ${DB.profiles.length>=2?`<button class="btn btn-ghost" style="margin-top:16px;" onclick="renderLeaderboard()">Bestenliste ansehen</button>`:''}
+    </div>`;
+}
+
+/* Neues Profil */
+function renderNewProfile(){
+  newAvatar = pick(AVATARS).e;
+  screen().innerHTML=`
+    <div class="card">
+      <div class="qmeta"><h1 style="margin:0">Neues Profil</h1>
+        <a class="link" onclick="renderProfiles()">&lsaquo; Zurück</a></div>
+      <p class="sub">Name eingeben und ein Symbol wählen. Jedes Symbol hat seine eigene Rang-Laufbahn.</p>
+      <input class="name" id="np-name" maxlength="16" placeholder="Name" autocomplete="off">
+      <div class="avatar-grid" id="np-grid">
+        ${AVATARS.map(a=>`<div class="av-opt ${a.e===newAvatar?'sel':''}" data-a="${a.e}" onclick="pickAvatar('${a.e}')">${a.e}</div>`).join('')}
+      </div>
+      <div class="np-preview" id="np-preview"></div>
+      <button class="btn btn-primary" onclick="confirmNewProfile()">Profil erstellen</button>
+    </div>`;
+  updatePreview();
+  let inp=document.getElementById('np-name'); inp.focus();
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter') confirmNewProfile(); });
+}
+function updatePreview(){
+  let a=avatarData(newAvatar);
+  document.getElementById('np-preview').innerHTML=
+    `${newAvatar} Rang-Laufbahn: <b>${a.ranks[0]}</b> → … → <b>${a.ranks[a.ranks.length-1]}</b>`;
+}
+function pickAvatar(e){
+  newAvatar=e;
+  document.querySelectorAll('#np-grid .av-opt').forEach(el=>el.classList.toggle('sel', el.dataset.a===e));
+  updatePreview();
+}
+function confirmNewProfile(){
+  let name=document.getElementById('np-name').value.trim();
+  if(name===''){ let i=document.getElementById('np-name'); i.style.borderColor='var(--bad)'; i.focus(); return; }
+  createProfile(name, newAvatar);
+  checkDay();
+  toast(newAvatar, rankName(S)+' '+S.name+' tritt an!');
+  renderHome();
+}
+
+/* Bestenliste */
+function renderLeaderboard(){
+  game=null; updateTopbar();
+  let ranked=[...DB.profiles].sort((a,b)=>totalXP(b)-totalXP(a));
+  let medals=['①','②','③'];
+  let rows=ranked.map((p,i)=>{
+    let tot=p.totalCorrect+p.totalWrong;
+    let acc=tot?Math.round(p.totalCorrect/tot*100):0;
+    let me = S && p.id===S.id;
+    return `<div class="lb-row ${me?'me':''}">
+      <div class="lb-rank">${medals[i]||(i+1)}</div>
+      <div class="lb-av">${p.avatar}</div>
+      <div class="lb-info"><div class="nm">${p.name}${me?' · du':''}</div>
+        <div class="meta"><span class="rk">${rankName(p)}</span> · Lvl ${p.level} · ${acc}% · Serie ${p.bestStreak}</div></div>
+      <div class="lb-xp">${totalXP(p)} XP</div>
+    </div>`;
+  }).join('');
+  screen().innerHTML=`
+    <div class="card">
+      <div class="qmeta"><h1 style="margin:0">Bestenliste</h1>
+        <a class="link" onclick="${S?'renderHome':'renderProfiles'}()">${S?'&lsaquo; Start':'&lsaquo; Profile'}</a></div>
+      <p class="sub">Rangliste nach gesammelten XP. Üben bringt euch nach oben.</p>
+      ${rows||'<p class="small">Noch keine Profile.</p>'}
+    </div>`;
+}
+
+/* Startbildschirm */
+function renderHome(){
+  game=null; updateTopbar();
+  let tot=S.totalCorrect+S.totalWrong;
+  screen().innerHTML = `
+    <div class="card">
+      <div class="brand">FRACTIO</div>
+      <h1>Willkommen, ${S.name}</h1>
+      <p class="sub"><span class="rankchip">${S.avatar} ${rankName(S)}</span>&nbsp; Wähle ein Thema. Die Schwierigkeit
+      passt sich automatisch an: richtig → schwerer, falsch → leichter. Sammle XP und steige im Rang auf.</p>
+      <div class="topics">
+        ${Object.entries(THEMES).map(([k,t])=>`
+          <div class="topic ${k==='alles'?'big':''}" onclick="startSession('${k}')">
+            <span class="emoji">${t.glyph}</span>
+            <span class="name">${t.name}</span>
+            <span class="desc">${t.desc}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="qmeta"><h2 style="margin:0">Deine Werte</h2>
+        <a class="link" onclick="renderStats()">Details &rsaquo;</a></div>
+      <div class="grid2">
+        <div class="scard"><div class="v">${S.level}</div><div class="l">Level</div></div>
+        <div class="scard"><div class="v">${tot?Math.round(S.totalCorrect/tot*100):0}%</div><div class="l">Trefferquote</div></div>
+        <div class="scard"><div class="v">${S.bestStreak}</div><div class="l">Beste Serie</div></div>
+        <div class="scard"><div class="v">${S.totalCorrect}</div><div class="l">Gelöst</div></div>
+      </div>
+      <p class="small"><b>Lerntipp:</b> Kurze, regelmäßige Einheiten (10 Minuten täglich) verankern Wissen
+      besser als langes Pauken – verteiltes Üben.</p>
+      ${DB.profiles.length>=2?`<button class="btn btn-ghost" onclick="renderLeaderboard()">Bestenliste vergleichen</button>`:''}
+    </div>`;
+}
+
+/* Aufgabe */
+function renderQuestion(){
+  const q=game.current;
+  let dots=''; for(let i=1;i<=6;i++) dots+=`<span class="dot ${i<=Math.round(game.diff)?'on':''}"></span>`;
+  let inputs='';
+  if(q.mode==='fraction'){
+    inputs=`<div class="inwrap"><input class="box" id="in-n" inputmode="numeric" autocomplete="off">
+      <div class="bar"></div><input class="box" id="in-d" inputmode="numeric" autocomplete="off"></div>`;
+  } else if(q.mode==='mixed'){
+    inputs=`<input class="box" id="in-w" inputmode="numeric" autocomplete="off" placeholder="0">
+      <div class="inwrap"><input class="box" id="in-n" inputmode="numeric" autocomplete="off">
+      <div class="bar"></div><input class="box" id="in-d" inputmode="numeric" autocomplete="off"></div>`;
+  } else {
+    inputs=`<input class="box wide" id="in-dec" inputmode="decimal" autocomplete="off" placeholder="z. B. 1,5">`;
+  }
+  let hint = q.mode==='mixed' ? 'Ganze Zahl + Bruch (Bruchteil leer lassen, wenn keiner übrig bleibt).'
+           : q.mode==='decimal' ? 'Komma oder Punkt ist beides möglich.'
+           : 'Oben Zähler, unten Nenner. Möglichst gekürzt.';
+  screen().innerHTML=`
+    <div class="card">
+      <div class="qmeta">
+        <span class="pill">${q.label}</span>
+        <span class="difficulty" title="Schwierigkeit">${dots}</span>
+      </div>
+      <div class="question">${q.qHTML}<span class="op">=</span></div>
+      <div class="answer">${inputs}</div>
+      <div class="hint">${hint}</div>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()">Prüfen</button>
+      <div id="fb"></div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-ghost" onclick="endSession()">Beenden</button>
+        <button class="btn btn-ghost" onclick="skipQuestion()">Überspringen</button>
+      </div>
+    </div>`;
+  updateTopbar();
+  let first=document.querySelector('input.box'); if(first) first.focus();
+  document.querySelectorAll('input.box').forEach(el=>{
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter') submitAnswer(); });
+  });
+}
+function skipQuestion(){ nextQuestion(); }
+
+function showFeedback(ok, q, gain, timeSec, justNotReduced){
+  document.getElementById('submitBtn').style.display='none';
+  document.querySelectorAll('input.box').forEach(el=>{el.disabled=true;});
+  let ansHTML = q.mode==='decimal' ? `<b>${fracToDecStr(q.answer.n,q.answer.d)}</b>`
+    : q.answer.d===1 ? `<b>${q.answer.n}</b>` : fracHTML(q.answer.n,q.answer.d);
+  let praise = pick(ok?['Richtig.','Sauber gelöst.','Korrekt.','Stark.','Treffer.']
+                       :['Noch nicht.','Knapp daneben.','Schau dir den Weg an.']);
+  let combo = (ok && game.combo>1) ? `<div class="combo">Combo ×${game.combo.toFixed(1)} · +${gain} XP${timeSec<6?' · Tempo-Bonus':''}</div>`
+              : (ok?`<div class="combo">+${gain} XP</div>`:'');
+  let extra = justNotReduced ? `<div class="steps">Der Wert stimmt, ist aber <b>nicht vollständig gekürzt</b>. Hier zählt die gekürzte Form.</div>` : '';
+  document.getElementById('fb').innerHTML=`
+    <div class="feedback ${ok?'good':'bad'}">
+      <div class="head">${ok?'✓':'✕'} ${praise}</div>
+      ${ok?'':`<div class="steps">Richtig ist: <span class="sol">${ansHTML}</span></div>`}
+      ${extra}
+      <div class="steps"><b>Rechenweg:</b> ${q.steps}</div>
+      ${combo}
+    </div>
+    <button class="btn btn-primary" style="margin-top:12px;" id="nextBtn" onclick="nextQuestion()">Weiter</button>`;
+  document.getElementById('nextBtn').focus();
+  document.addEventListener('keydown', enterNext);
+}
+function enterNext(e){ if(e.key==='Enter'){ document.removeEventListener('keydown',enterNext); nextQuestion(); } }
+
+function endSession(){
+  document.removeEventListener('keydown',enterNext);
+  let acc = game.answered? Math.round(game.correct/game.answered*100):0;
+  let mins = Math.max(1, Math.round((Date.now()-game.startTime)/60000));
+  let goalHit = game.correct>=game.goal;
+  if(goalHit && !S.badges.includes('goal')){ unlock('goal'); }
+  screen().innerHTML=`
+    <div class="card center">
+      <h1>${goalHit?'Tagesziel erreicht':'Runde beendet'}</h1>
+      <div class="session-summary">
+        <div style="font-size:12px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;">Diese Runde</div>
+        <div style="font-size:34px; font-weight:800; color:var(--accent);">+${game.sessionXP} XP</div>
+        <div style="font-size:13px; color:var(--gold); margin-top:6px;">${S.avatar} ${rankName(S)} · Level ${S.level}</div>
+      </div>
+      <div class="grid2">
+        <div class="scard"><div class="v">${game.correct}</div><div class="l">richtig</div></div>
+        <div class="scard"><div class="v">${acc}%</div><div class="l">Trefferquote</div></div>
+        <div class="scard"><div class="v">${S.bestStreak}</div><div class="l">beste Serie</div></div>
+        <div class="scard"><div class="v">${mins} min</div><div class="l">geübt</div></div>
+      </div>
+      <p class="small">${goalHit?'Stark trainiert. Komm morgen wieder, um deine Tagesserie ('+S.dayStreak+' Tage) zu halten.'
+        : 'Bereits '+game.correct+' Aufgaben gelöst. Noch '+Math.max(0,game.goal-game.correct)+' bis zum Tagesziel.'}</p>
+      <button class="btn btn-primary" onclick="startSession('${game.theme}')">Weiterüben</button>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-ghost" onclick="renderHome()">Themen</button>
+        <button class="btn btn-ghost" onclick="renderStats()">Statistik</button>
+      </div>
+    </div>`;
+}
+
+/* Statistik & Abzeichen */
+const BADGES = {
+  first:   {e:'◆', n:'Erste Lösung', test:s=>s.totalCorrect>=1},
+  ten:     {e:'◆', n:'10 gelöst', test:s=>s.totalCorrect>=10},
+  fifty:   {e:'◆', n:'50 gelöst', test:s=>s.totalCorrect>=50},
+  hundred: {e:'◆', n:'100 gelöst', test:s=>s.totalCorrect>=100},
+  streak5: {e:'▲', n:'Serie 5', test:s=>s.bestStreak>=5},
+  streak10:{e:'▲', n:'Serie 10', test:s=>s.bestStreak>=10},
+  streak20:{e:'▲', n:'Serie 20', test:s=>s.bestStreak>=20},
+  level5:  {e:'★', n:'Level 5', test:s=>s.level>=5},
+  level10: {e:'★', n:'Level 10', test:s=>s.level>=10},
+  level20: {e:'★', n:'Level 20', test:s=>s.level>=20},
+  speed:   {e:'⚡', n:'Blitzschnell', test:s=>s.fastest!==null&&s.fastest<4},
+  days3:   {e:'■', n:'3 Tage Serie', test:s=>s.dayStreak>=3},
+  days7:   {e:'■', n:'7 Tage Serie', test:s=>s.dayStreak>=7},
+  goal:    {e:'◎', n:'Tagesziel', test:s=>s.badges.includes('goal')},
+};
+function checkBadges(){
+  for(let [k,b] of Object.entries(BADGES)){ if(!S.badges.includes(k) && b.test(S)){ unlock(k); } }
+}
+function unlock(k){
+  if(S.badges.includes(k)) return;
+  S.badges.push(k); save();
+  toast(BADGES[k].e,'Abzeichen: '+BADGES[k].n);
+}
+function renderStats(){
+  game=null; updateTopbar();
+  let tot=S.totalCorrect+S.totalWrong;
+  let acc=tot?Math.round(S.totalCorrect/tot*100):0;
+  let a=avatarData(S.avatar);
+  let ladder=a.ranks.map((r,i)=>{
+    let active=i===rankIndex(S.level);
+    return `<span style="color:${active?'var(--gold)':'var(--faint)'};font-weight:${active?'700':'500'}">${r}${active?' ◄':''}</span>`;
+  }).join('<span style="color:var(--line2)"> · </span>');
+  let badgeHTML=Object.entries(BADGES).map(([k,b])=>{
+    let got=S.badges.includes(k)||b.test(S);
+    return `<div class="badge ${got?'':'locked'}">${b.e} ${b.n}</div>`;
+  }).join('');
+  screen().innerHTML=`
+    <div class="card">
+      <div class="qmeta"><h1 style="margin:0">Statistik</h1>
+        <a class="link" onclick="renderHome()">&lsaquo; Start</a></div>
+      <div class="session-summary" style="text-align:left;">
+        <div style="font-size:30px;">${S.avatar} <b style="font-size:18px;color:var(--gold);">${rankName(S)}</b></div>
+        <div class="small" style="margin-top:8px;line-height:1.8;">${ladder}</div>
+      </div>
+      <div class="grid2">
+        <div class="scard"><div class="v">${S.level}</div><div class="l">Level</div></div>
+        <div class="scard"><div class="v">${acc}%</div><div class="l">Trefferquote</div></div>
+        <div class="scard"><div class="v">${S.totalCorrect}</div><div class="l">richtig gesamt</div></div>
+        <div class="scard"><div class="v">${S.totalWrong}</div><div class="l">Fehler gesamt</div></div>
+        <div class="scard"><div class="v">${S.bestStreak}</div><div class="l">beste Serie</div></div>
+        <div class="scard"><div class="v">${S.dayStreak}</div><div class="l">Tage in Folge</div></div>
+      </div>
+      <p class="small">${S.fastest!==null?'Schnellste richtige Antwort: '+S.fastest.toFixed(1)+' s · ':''}Insgesamt ${S.sessions} Übungsrunden.</p>
+    </div>
+    <div class="card">
+      <h2>Abzeichen <span style="font-weight:500;color:var(--muted);font-size:13px">(${S.badges.length}/${Object.keys(BADGES).length})</span></h2>
+      <div class="badges">${badgeHTML}</div>
+    </div>
+    <div class="card">
+      <h2>Methodik</h2>
+      <p class="small">
+      • <b>Adaptiv:</b> Aufgaben treffen genau dein Niveau – fordernd, aber machbar.<br>
+      • <b>Sofort-Feedback:</b> direkter Rechenweg zu jeder Aufgabe.<br>
+      • <b>Gezielte Wiederholung:</b> falsche Aufgabentypen kommen erneut.<br>
+      • <b>Statussystem:</b> XP, Ränge und Serie halten die Motivation hoch.<br>
+      • <b>Kurz & täglich</b> schlägt langes Pauken.</p>
+      <button class="btn btn-ghost" onclick="resetAll()" style="margin-top:8px;">Fortschritt zurücksetzen</button>
+    </div>`;
+}
+function resetAll(){
+  if(confirm('Den Fortschritt von "'+S.name+'" wirklich zurücksetzen? Das kann nicht rückgängig gemacht werden.')){
+    Object.assign(S, blankStats()); saveDB(); renderHome();
+  }
+}
+
+/* Toast */
+let toastTimer;
+function toast(emoji,text){
+  document.querySelector('#toast .em').textContent=emoji;
+  document.getElementById('toast-text').textContent=text;
+  let t=document.getElementById('toast'); t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* -------------------- Start -------------------- */
+if(DB.activeId){ S=DB.profiles.find(p=>p.id===DB.activeId)||null; }
+if(S){ checkDay(); renderHome(); }
+else if(DB.profiles.length){ renderProfiles(); }
+else { renderNewProfile(); }
+</script>
+</body>
+</html>
